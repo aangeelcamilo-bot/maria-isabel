@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>María Isabel — Héroe de Leyenda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Cinzel:wght@400;600&family=Cinzel+Decorative:wght@400&family=IM+Fell+DW+Pica:ital@0;1&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --black:    #050405;
+  --void:     #080608;
+  --deep:     #0c0a0c;
+  --ink:      #111011;
+  --charcoal: #1a181a;
+  --ash:      #2e2b2e;
+  --smoke:    #4a4648;
+  --stone:    #6e6a6e;
+  --silver:   #9a9698;
+  --fog:      #c8c4c6;
+  --ivory:    #e8e2e0;
+  --white:    #f5f0ee;
+  --gold:     #c8a96e;
+  --gold-dim: #7a6438;
+  --serif:    'Cormorant Garamond', Georgia, serif;
+  --cinzel:   'Cinzel', serif;
+  --fell:     'IM Fell DW Pica', serif;
+  --deco:     'Cinzel Decorative', serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--ivory);
+  font-family: var(--serif);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CURSOR ── */
+#cursor {
+  width: 8px; height: 8px;
+  background: var(--ivory);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: width .2s, height .2s, background .2s;
+  mix-blend-mode: difference;
+}
+#cursor.big { width: 40px; height: 40px; }
+
+/* ── GRAIN ── */
+body::after {
+  content:'';
+  position:fixed; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.06'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:998; opacity:.5;
+}
+
+/* ═══════════════════════════════
+   ENTRY SCREEN
+═══════════════════════════════ */
+#entry {
+  position: fixed; inset: 0;
+  background: var(--black);
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 1.8s ease, visibility 1.8s;
+  overflow: hidden;
+}
+#entry.out { opacity:0; visibility:hidden; pointer-events:none; }
+
+.entry-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 80px 80px;
+  animation: grid-fade 3s ease forwards;
+}
+@keyframes grid-fade {
+  from { opacity:0; } to { opacity:1; }
+}
+
+.entry-veil {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 70% at 50% 50%, transparent 40%, var(--black) 100%);
+  pointer-events: none;
+}
+
+.entry-top {
+  position: absolute; top: 3rem;
+  display: flex; gap: 3rem; align-items: center;
+  opacity: 0; animation: fadeup .8s ease 1.5s forwards;
+}
+.entry-tag {
+  font-family: var(--cinzel);
+  font-size: .55rem;
+  letter-spacing: .4em;
+  color: var(--stone);
+  text-transform: uppercase;
+}
+
+.entry-center {
+  display: flex; flex-direction: column; align-items: center;
+  gap: .8rem; text-align: center;
+}
+
+.entry-roman {
+  font-family: var(--deco);
+  font-size: clamp(4rem, 14vw, 11rem);
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(200,169,110,0.15);
+  line-height: 1;
+  letter-spacing: .05em;
+  opacity: 0;
+  animation: fadeup 1.2s ease .3s forwards;
+  position: relative;
+}
+.entry-roman::before {
+  content: attr(data-text);
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(200,169,110,0.08), transparent 60%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-stroke: 0;
+  color: transparent;
+}
+
+.entry-name {
+  font-family: var(--cinzel);
+  font-size: clamp(1rem, 3vw, 2rem);
+  font-weight: 600;
+  letter-spacing: .35em;
+  color: var(--ivory);
+  opacity: 0;
+  animation: fadeup 1s ease .9s forwards;
+}
+
+.entry-subtitle {
+  font-family: var(--fell);
+  font-style: italic;
+  font-size: clamp(.85rem, 1.5vw, 1.1rem);
+  color: var(--stone);
+  letter-spacing: .05em;
+  opacity: 0;
+  animation: fadeup .8s ease 1.2s forwards;
+}
+
+.entry-btn-wrap {
+  margin-top: 3.5rem;
+  opacity: 0;
+  animation: fadeup .8s ease 1.8s forwards;
+}
+
+.entry-btn {
+  background: transparent;
+  border: 1px solid rgba(200,169,110,0.25);
+  color: var(--ivory);
+  font-family: var(--fell);
+  font-style: italic;
+  font-size: 1.05rem;
+  letter-spacing: .08em;
+  padding: 1rem 3rem;
+  cursor: none;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .4s, color .3s;
+}
+.entry-btn::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(200,169,110,0.07) 50%, transparent 100%);
+  transform: translateX(-100%);
+  transition: transform .7s ease;
+}
+.entry-btn:hover { border-color: rgba(200,169,110,0.6); }
+.entry-btn:hover::before { transform: translateX(100%); }
+
+.entry-bottom {
+  position: absolute; bottom: 3rem;
+  display: flex; gap: 4rem;
+  opacity: 0; animation: fadeup .8s ease 2s forwards;
+}
+
+/* ═══════════════════════════════
+   MAIN PAGE
+═══════════════════════════════ */
+#page { opacity:0; transition: opacity 1.8s ease; }
+#page.show { opacity:1; }
+
+/* ── FIXED SIDEBAR ── */
+.sidebar {
+  position: fixed;
+  top: 50%; transform: translateY(-50%);
+  z-index: 100;
+  display: flex; flex-direction: column;
+  gap: .6rem; align-items: center;
+}
+.sidebar.left { left: 2rem; }
+.sidebar.right { right: 2rem; }
+.sidebar-text {
+  font-family: var(--cinzel);
+  font-size: .5rem;
+  letter-spacing: .4em;
+  color: var(--ash);
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  opacity: .6;
+}
+.sidebar-line {
+  width: 1px; height: 60px;
+  background: linear-gradient(to bottom, transparent, var(--ash), transparent);
+  opacity: .3;
+}
+
+/* ── PROGRESS BAR ── */
+#progress {
+  position: fixed; top: 0; left: 0;
+  height: 1px;
+  background: var(--gold-dim);
+  z-index: 200;
+  width: 0%;
+  transition: width .1s linear;
+}
+
+/* ═══════════════════════════════
+   HERO SECTION
+═══════════════════════════════ */
+.hero {
+  position: relative;
+  height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  overflow: hidden;
+}
+
+.hero-particles { position:absolute; inset:0; pointer-events:none; }
+
+.hero-bg-text {
+  position: absolute;
+  font-family: var(--deco);
+  font-size: clamp(10rem, 30vw, 28rem);
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.02);
+  user-select: none; pointer-events: none;
+  line-height: 1; letter-spacing: -.02em;
+  top: 50%; transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.hero-content {
+  position: relative; z-index: 2;
+  text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 1.2rem;
+}
+
+.hero-eyebrow {
+  font-family: var(--cinzel);
+  font-size: .6rem;
+  letter-spacing: .5em;
+  color: var(--stone);
+  text-transform: uppercase;
+  opacity: 0;
+}
+.hero-eyebrow.in { animation: fadeup .8s ease forwards; }
+
+.hero-name {
+  font-family: var(--deco);
+  font-size: clamp(2.5rem, 9vw, 8rem);
+  font-weight: 400;
+  letter-spacing: .1em;
+  line-height: 1.05;
+  opacity: 0;
+  background: linear-gradient(180deg, var(--white) 0%, var(--fog) 60%, var(--stone) 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.hero-name.in { animation: fadeup 1s ease .2s forwards; }
+
+.hero-tagline {
+  font-family: var(--fell);
+  font-style: italic;
+  font-size: clamp(1rem, 2vw, 1.4rem);
+  color: var(--silver);
+  letter-spacing: .04em;
+  max-width: 520px;
+  opacity: 0;
+}
+.hero-tagline.in { animation: fadeup .8s ease .5s forwards; }
+
+.hero-date {
+  margin-top: .5rem;
+  font-family: var(--cinzel);
+  font-size: .58rem;
+  letter-spacing: .45em;
+  color: var(--gold-dim);
+  opacity: 0;
+}
+.hero-date.in { animation: fadeup .8s ease .7s forwards; }
+
+.hero-divider {
+  display: flex; align-items: center; gap: 1.2rem;
+  opacity: 0;
+}
+.hero-divider.in { animation: fadeup .8s ease .9s forwards; }
+.hero-divider::before, .hero-divider::after {
+  content: ''; width: 80px; height: 1px;
+  background: linear-gradient(to right, transparent, rgba(200,169,110,0.3), transparent);
+}
+.hero-divider-icon { color: var(--gold-dim); font-size: .7rem; letter-spacing: 5px; opacity:.7; }
+
+.scroll-cue {
+  position: absolute; bottom: 2.5rem;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  opacity: 0; animation: fadeup 1s ease 2s forwards;
+}
+.scroll-cue-label { font-family: var(--cinzel); font-size: .5rem; letter-spacing: .45em; color: var(--ash); }
+.scroll-cue-line { width:1px; height:50px; background: linear-gradient(to bottom, var(--ash), transparent); animation: drip 2s ease-in-out infinite; }
+@keyframes drip { 0%,100%{transform:scaleY(1);opacity:.4} 50%{transform:scaleY(1.4);opacity:.9} }
+
+/* ═══════════════════════════════
+   INTRO QUOTE — interactive reveal
+═══════════════════════════════ */
+.section-quote {
+  padding: 10rem 0 6rem;
+  display: flex; justify-content: center;
+  position: relative;
+}
+.quote-reveal-wrap {
+  max-width: 700px;
+  padding: 0 2rem;
+  text-align: center;
+}
+.quote-main {
+  font-family: var(--fell);
+  font-style: italic;
+  font-size: clamp(1.4rem, 3.5vw, 2.4rem);
+  line-height: 1.55;
+  color: var(--ivory);
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 1.2s ease, transform 1.2s ease;
+}
+.quote-main.visible { opacity:1; transform:translateY(0); }
+.quote-main em { color: var(--gold); font-style: normal; }
+.quote-source {
+  margin-top: 1.5rem;
+  font-family: var(--cinzel);
+  font-size: .55rem;
+  letter-spacing: .4em;
+  color: var(--stone);
+  opacity: 0;
+  transition: opacity 1s ease .4s;
+}
+.quote-source.visible { opacity:1; }
+
+/* ═══════════════════════════════
+   PARALLAX DIVIDER
+═══════════════════════════════ */
+.parallax-band {
+  position: relative;
+  height: 220px;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--void);
+  border-top: 1px solid rgba(255,255,255,0.04);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.parallax-text {
+  font-family: var(--deco);
+  font-size: clamp(3rem, 10vw, 9rem);
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.05);
+  user-select:none; white-space:nowrap;
+  will-change: transform;
+}
+.parallax-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, var(--void) 0%, transparent 20%, transparent 80%, var(--void) 100%);
+  pointer-events:none;
+}
+
+/* ═══════════════════════════════
+   CARTA PRINCIPAL
+═══════════════════════════════ */
+.carta-section {
+  padding: 8rem 2rem 10rem;
+  display: flex; justify-content: center;
+  position: relative;
+}
+
+.carta-container {
+  max-width: 780px; width: 100%;
+  position: relative;
+}
+
+.carta-header-label {
+  font-family: var(--cinzel);
+  font-size: .55rem;
+  letter-spacing: .5em;
+  color: var(--stone);
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 3rem;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 1s ease, transform 1s ease;
+}
+.carta-header-label.visible { opacity:1; transform:translateY(0); }
+.carta-header-label::after { content:''; flex:1; height:1px; background: linear-gradient(to right, rgba(255,255,255,0.08), transparent); }
+
+/* carta card */
+.carta-card {
+  background: var(--void);
+  border: 1px solid rgba(255,255,255,0.06);
+  position: relative;
+  overflow: hidden;
+  opacity: 0; transform: translateY(40px);
+  transition: opacity 1.2s ease, transform 1.2s ease;
+}
+.carta-card.visible { opacity:1; transform:translateY(0); }
+
+/* top accent */
+.carta-card::before {
+  content:'';
+  position: absolute; top:0; left:0; right:0; height:1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(200,169,110,0.3) 30%, rgba(200,169,110,0.6) 50%, rgba(200,169,110,0.3) 70%, transparent 100%);
+}
+
+/* watermark */
+.carta-watermark {
+  position: absolute;
+  bottom: -2rem; right: -1rem;
+  font-family: var(--deco);
+  font-size: 14rem;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.02);
+  user-select: none; pointer-events:none;
+  line-height: 1;
+}
+
+.carta-inner { padding: 4rem 4.5rem; position:relative; z-index:1; }
+
+.carta-date-line {
+  font-family: var(--cinzel);
+  font-size: .55rem; letter-spacing:.4em;
+  color: var(--stone); margin-bottom: 3rem;
+  opacity:.6;
+}
+
+/* name reveal */
+.carta-name-reveal {
+  margin-bottom: 2.5rem;
+  overflow: hidden;
+}
+.carta-name-big {
+  font-family: var(--deco);
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  letter-spacing: .08em;
+  color: var(--white);
+  line-height: 1.1;
+  display: block;
+  transform: translateY(100%);
+  transition: transform 1.2s cubic-bezier(0.23,1,0.32,1);
+}
+.carta-name-big.in { transform: translateY(0); }
+.carta-name-sub {
+  font-family: var(--fell);
+  font-style: italic;
+  font-size: clamp(.85rem, 1.5vw, 1.05rem);
+  color: var(--stone);
+  display: block;
+  margin-top: .4rem;
+  transform: translateY(100%);
+  transition: transform 1.2s cubic-bezier(0.23,1,0.32,1) .15s;
+}
+.carta-name-sub.in { transform: translateY(0); }
+
+.carta-divider {
+  display: flex; align-items: center; gap: 1.2rem;
+  margin: 2.5rem 0;
+}
+.carta-divider::before, .carta-divider::after {
+  content:''; flex:1; height:1px;
+  background: rgba(255,255,255,0.07);
+}
+.carta-divider-sym {
+  font-size:.65rem; letter-spacing:5px; color: var(--gold-dim); opacity:.6;
+}
+
+/* letter body paragraphs */
+.carta-p {
+  font-family: var(--fell);
+  font-size: clamp(1rem, 1.8vw, 1.2rem);
+  font-weight: 400;
+  line-height: 2.05;
+  color: var(--silver);
+  letter-spacing: .015em;
+  margin-bottom: 1.8em;
+  opacity: 0; transform: translateY(16px);
+  transition: opacity .9s ease, transform .9s ease;
+}
+.carta-p.visible { opacity:1; transform:translateY(0); }
+.carta-p:last-of-type { margin-bottom:0; }
+
+.carta-p strong { color: var(--ivory); font-weight:400; }
+.carta-p em { color: var(--gold); font-style:italic; }
+
+/* inline lyric quotes */
+.lyric-block {
+  border-left: 1px solid rgba(200,169,110,0.3);
+  padding: 1.2rem 0 1.2rem 2rem;
+  margin: 2.5rem 0;
+  opacity: 0; transform: translateX(-16px);
+  transition: opacity 1s ease, transform 1s ease;
+}
+.lyric-block.visible { opacity:1; transform:translateX(0); }
+.lyric-text {
+  font-family: var(--fell);
+  font-style: italic;
+  font-size: clamp(.95rem, 1.6vw, 1.15rem);
+  color: rgba(200,169,110,0.8);
+  line-height: 1.75;
+}
+.lyric-cite {
+  display:block; margin-top:.6rem;
+  font-family: var(--cinzel);
+  font-size:.5rem; letter-spacing:.35em; color: var(--stone);
+  font-style:normal;
+}
+
+/* interactive hover-reveal stanza */
+.stanza-reveal {
+  margin: 3rem 0;
+  padding: 2rem;
+  border: 1px solid rgba(255,255,255,0.04);
+  background: var(--deep);
+  cursor: none;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .4s;
+}
+.stanza-reveal:hover { border-color: rgba(200,169,110,0.2); }
+.stanza-reveal::before {
+  content: 'Pasa el cursor aquí';
+  position: absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  font-family: var(--cinzel);
+  font-size:.55rem; letter-spacing:.4em; color: var(--stone);
+  background: var(--deep);
+  transition: opacity .5s ease;
+  pointer-events:none;
+}
+.stanza-reveal:hover::before { opacity:0; }
+.stanza-content {
+  opacity: 0; transition: opacity .6s ease .2s;
+  font-family: var(--fell); font-style:italic;
+  font-size: clamp(.95rem, 1.6vw, 1.15rem);
+  color: var(--fog); line-height: 1.9; text-align:center;
+}
+.stanza-reveal:hover .stanza-content { opacity:1; }
+
+/* signature */
+.carta-signature {
+  margin-top: 4rem;
+  display: flex; flex-direction:column; align-items:flex-end; gap:.5rem;
+  opacity:0; transition: opacity 1s ease;
+}
+.carta-signature.visible { opacity:1; }
+.sig-line { width:80px; height:1px; background: linear-gradient(to left, rgba(200,169,110,0.3), transparent); margin-bottom:.8rem; }
+.sig-text { font-family:var(--fell); font-style:italic; font-size:1.05rem; color:var(--stone); text-align:right; }
+.sig-date { font-family:var(--cinzel); font-size:.5rem; letter-spacing:.35em; color:var(--ash); margin-top:.3rem; }
+
+/* ═══════════════════════════════
+   INTERACTIVE STARS CANVAS
+═══════════════════════════════ */
+#stars-canvas {
+  position:fixed; inset:0;
+  pointer-events:none; z-index:0;
+  opacity:.5;
+}
+
+/* ═══════════════════════════════
+   SECOND QUOTE
+═══════════════════════════════ */
+.final-section {
+  padding: 6rem 2rem 12rem;
+  text-align:center;
+  position:relative;
+}
+.final-quote {
+  font-family: var(--fell);
+  font-style:italic;
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  color: var(--fog);
+  max-width:600px; margin:0 auto;
+  line-height:1.7;
+  opacity:0; transform:translateY(30px);
+  transition: opacity 1.2s ease, transform 1.2s ease;
+}
+.final-quote.visible { opacity:1; transform:translateY(0); }
+.final-name-end {
+  margin-top:3rem;
+  font-family: var(--deco);
+  font-size: clamp(1.5rem, 5vw, 4rem);
+  color:transparent;
+  -webkit-text-stroke:1px rgba(255,255,255,0.12);
+  letter-spacing:.15em;
+  opacity:0; transition: opacity 1.2s ease .4s;
+}
+.final-name-end.visible { opacity:1; }
+
+/* ═══════════════════════════════
+   MUSIC PLAYER
+═══════════════════════════════ */
+#player {
+  position: fixed;
+  bottom: 2rem; left: 50%; transform: translateX(-50%);
+  z-index: 300;
+  display: none;
+}
+#player.show { display:block; }
+.player-glass {
+  display:flex; align-items:center; gap:14px;
+  padding:.8rem 1.6rem;
+  background: rgba(5,4,5,0.92);
+  border: 1px solid rgba(255,255,255,0.07);
+  backdrop-filter: blur(20px);
+  min-width:280px;
+}
+.player-disc {
+  width:34px; height:34px;
+  border:1px solid rgba(200,169,110,0.3);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:.7rem; color:var(--gold-dim);
+  flex-shrink:0;
+  animation: spin-disc 8s linear infinite;
+}
+.player-disc.paused { animation-play-state:paused; }
+@keyframes spin-disc { to { transform:rotate(360deg); } }
+.player-info { flex:1; min-width:0; }
+.player-track {
+  font-family:var(--cinzel);
+  font-size:.55rem; letter-spacing:.25em; color:var(--ivory);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  display:block;
+}
+.player-artist {
+  font-family:var(--fell); font-style:italic;
+  font-size:.7rem; color:var(--stone); display:block; margin-top:1px;
+}
+.player-waveform {
+  display:flex; align-items:flex-end; gap:2px; height:18px;
+}
+.wave-bar {
+  width:2px; background:rgba(200,169,110,0.5); border-radius:1px;
+  animation: wave .8s ease-in-out infinite;
+}
+.wave-bar.p { animation-play-state:paused; }
+.wave-bar:nth-child(1){height:4px;animation-delay:0s}
+.wave-bar:nth-child(2){height:10px;animation-delay:.1s}
+.wave-bar:nth-child(3){height:7px;animation-delay:.2s}
+.wave-bar:nth-child(4){height:14px;animation-delay:.05s}
+.wave-bar:nth-child(5){height:5px;animation-delay:.15s}
+.wave-bar:nth-child(6){height:11px;animation-delay:.25s}
+@keyframes wave { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(.3)} }
+.player-btn {
+  background:transparent; border:none;
+  color:var(--stone); cursor:none; font-size:.85rem;
+  padding:4px 8px; transition:color .2s; flex-shrink:0;
+  font-family:monospace;
+}
+.player-btn:hover { color:var(--ivory); }
+
+/* ═══════════════════════════════
+   UTILS
+═══════════════════════════════ */
+@keyframes fadeup {
+  from { opacity:0; transform:translateY(22px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+::selection { background:rgba(200,169,110,0.2); color:var(--white); }
+
+@media(max-width:640px){
+  .carta-inner{ padding:2.5rem 1.8rem; }
+  .sidebar{ display:none; }
+  footer { flex-direction:column; gap:.8rem; text-align:center; }
+}
+
+footer {
+  padding:3.5rem 3rem;
+  border-top:1px solid rgba(255,255,255,0.04);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.footer-text {
+  font-family:var(--cinzel);
+  font-size:.5rem; letter-spacing:.4em; color:var(--ash); opacity:.5;
+}
+</style>
+</head>
+<body>
+
+<!-- cursor -->
+<div id="cursor"></div>
+<!-- scroll progress -->
+<div id="progress"></div>
+<!-- stars bg -->
+<canvas id="stars-canvas"></canvas>
+
+<!-- ═══ ENTRY ═══ -->
+<div id="entry">
+  <div class="entry-grid"></div>
+  <div class="entry-veil"></div>
+
+  <div class="entry-top">
+    <span class="entry-tag">Héroes del Silencio</span>
+    <span style="color:var(--ash);font-size:.5rem;letter-spacing:.3em;font-family:var(--cinzel);">◆</span>
+    <span class="entry-tag">Primavera · MMXXVI</span>
+  </div>
+
+  <div class="entry-center">
+    <div class="entry-roman" data-text="MI">MI</div>
+    <div class="entry-name">María Isabel</div>
+    <div class="entry-subtitle">Héroe de leyenda · una dedicatoria</div>
+    <div class="entry-btn-wrap">
+      <button class="entry-btn" onclick="enterPage()" id="enter-btn">
+        ✦ &nbsp; Presiona aquí &nbsp; ✦
+      </button>
+    </div>
+  </div>
+
+  <div class="entry-bottom">
+    <span class="entry-tag">23 · Abril · 2026</span>
+    <span class="entry-tag">Hemisferio Norte</span>
+  </div>
+</div>
+
+<!-- ═══ PLAYER ═══ -->
+<div id="player">
+  <div class="player-glass">
+    <div class="player-disc" id="disc">◈</div>
+    <div class="player-info">
+      <span class="player-track">Héroe de Leyenda</span>
+      <span class="player-artist">Héroes del Silencio</span>
+    </div>
+    <div class="player-waveform" id="waveform">
+      <div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div><div class="wave-bar"></div>
+    </div>
+    <button class="player-btn" id="music-btn" onclick="toggleMusic()">⏸</button>
+  </div>
+</div>
+
+<!-- ═══ PAGE ═══ -->
+<div id="page">
+
+  <div class="sidebar left">
+    <div class="sidebar-line"></div>
+    <div class="sidebar-text">HÉROE DE LEYENDA</div>
+    <div class="sidebar-line"></div>
+  </div>
+  <div class="sidebar right">
+    <div class="sidebar-line"></div>
+    <div class="sidebar-text">MARÍA ISABEL · MMXXVI</div>
+    <div class="sidebar-line"></div>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-particles" id="hero-particles"></div>
+    <div class="hero-bg-text">MI</div>
+
+    <div class="hero-content">
+      <p class="hero-eyebrow" id="he">Primavera · Hemisferio Norte · 2026</p>
+      <h1 class="hero-name" id="hn">María<br>Isabel</h1>
+      <div class="hero-divider" id="hd">
+        <span class="hero-divider-icon">◆ ◇ ◆</span>
+      </div>
+      <p class="hero-tagline" id="ht">
+        "y duerme un poco más, los párpados no aguantan ya"
+      </p>
+      <p class="hero-date" id="hdv">La Sirena Varada — Héroes del Silencio</p>
+    </div>
+
+    <div class="scroll-cue">
+      <span class="scroll-cue-label">Descender</span>
+      <div class="scroll-cue-line"></div>
+    </div>
+  </section>
+
+  <!-- INTRO QUOTE -->
+  <section class="section-quote">
+    <div class="quote-reveal-wrap">
+      <p class="quote-main" id="q1">
+        Hay nombres que no se pronuncian — <em>se sienten</em>.<br>
+        Hay personas que no se olvidan — <em>permanecen</em>.<br>
+        Tú eres de esas.
+      </p>
+      <p class="quote-source" id="q1s">— para ti, que llevas el silencio con más elocuencia que cualquier palabra</p>
+    </div>
+  </section>
+
+  <!-- PARALLAX -->
+  <div class="parallax-band">
+    <div class="parallax-text" id="para-text">EL SILENCIO LO ES TODO</div>
+    <div class="parallax-overlay"></div>
+  </div>
+
+  <!-- CARTA -->
+  <section class="carta-section">
+    <div class="carta-container">
+
+      <div class="carta-header-label" id="chl">
+        Carta · Dedicatoria · Abril 23, 2026
+      </div>
+
+      <div class="carta-card" id="cc">
+        <div class="carta-watermark">MI</div>
+        <div class="carta-inner">
+
+          <div class="carta-date-line">23 DE ABRIL DE 2026 · PRIMAVERA · HEMISFERIO NORTE</div>
+
+          <div class="carta-name-reveal">
+            <span class="carta-name-big" id="cnb">María Isabel</span>
+            <span class="carta-name-sub" id="cns">mi sirena varada, mi héroe de leyenda</span>
+          </div>
+
+          <div class="carta-divider"><span class="carta-divider-sym">◆ ◇ ◆</span></div>
+
+          <p class="carta-p" id="p1">
+            <strong>El silencio lo es todo.</strong> Fue la frase que resonó en mí durante estos días —
+            no como vacío, sino como la forma más honesta que conozco de nombrarte.
+            En la oscuridad, la voz pierde su sentido. Las palabras se deshacen.
+            Y en ese olvido que la noche impone, te encontré a ti: <em>entera, sin que nadie te lo pidiera.</em>
+          </p>
+
+          <div class="lyric-block" id="lb1">
+            <p class="lyric-text">
+              "y duerme un poco más, los párpados no aguantan ya"
+              <cite class="lyric-cite">La Sirena Varada — Héroes del Silencio</cite>
+            </p>
+          </div>
+
+          <p class="carta-p" id="p2">
+            Me observo en ese espejo como el <em>héroe de leyenda</em> — con los ojos apagados
+            pero aún de pie, manteniendo su eterno castigo, perteneciendo al sueño
+            de un destino que lo une entre dos tierras. Entre la tuya y la mía.
+            Entre el que soy cuando nadie mira y el que me vuelvo cuando estás.
+          </p>
+
+          <div class="stanza-reveal" id="sr1">
+            <div class="stanza-content">
+              El maldito duende que aparece en cada noche<br>
+              me hace pensar en la idea de escapar de este lugar —<br>
+              pero entonces recuerdo que <em style="color:var(--gold)">tú eres el lugar al que quiero escapar.</em>
+            </div>
+          </div>
+
+          <p class="carta-p" id="p3">
+            Al amanecer tan pronto, cuando el sol borra todo lo que las estrellas construyeron,
+            <strong>siento esa angustia particular</strong> de saber que aún nos quedan cosas por hacer.
+            Palabras que no hemos dicho. Silencios que todavía no hemos compartido.
+            El sol me hace olvidar de cómo las estrellas te iluminan —
+            <em>donde hoy te sirven de guía.</em>
+          </p>
+
+          <div class="lyric-block" id="lb2">
+            <p class="lyric-text">
+              "He oído que la noche es toda magia, magia que viaja
+              desde donde me encuentro hasta donde tú estás, mi sirena varada"
+              <cite class="lyric-cite">La Sirena Varada — Héroes del Silencio</cite>
+            </p>
+          </div>
+
+          <p class="carta-p" id="p4">
+            Y eso eres tú, María Isabel: <em>esa magia que viaja.</em>
+            Que atraviesa la distancia sin pasaporte, que llega antes que el pensamiento,
+            que se instala en el pecho y no pide permiso para quedarse.
+            <strong>Te sientes tan fuerte que piensas que nadie puede tocarte</strong> —
+            y tienes razón. Nadie que no sea digno puede.
+          </p>
+
+          <p class="carta-p" id="p5">
+            Hoy, en esta primavera del hemisferio norte, con el frío que todavía
+            no se decide a irse, quiero que sepas esto:
+            <strong>no eres olvidable.</strong> No eres el personaje secundario de ninguna historia.
+            Eres la frase que se subraya. La que se lee dos veces.
+            La que hace cerrar el libro y mirar al techo.
+          </p>
+
+          <div class="stanza-reveal" id="sr2">
+            <div class="stanza-content">
+              Donde la oscuridad no es amenaza sino hogar,<br>
+              donde el héroe no triunfa sino <em style="color:var(--gold)">persiste</em>,<br>
+              donde tu nombre no se dice —<br>
+              <em style="color:var(--ivory)">se guarda.</em>
+            </div>
+          </div>
+
+          <p class="carta-p" id="p6">
+            <em>El silencio lo es todo</em> — y en ese todo, tú eres lo que más ocupa.
+          </p>
+
+          <div class="carta-divider"><span class="carta-divider-sym">◆ ◇ ◆</span></div>
+
+          <div class="carta-signature" id="csig">
+            <div class="sig-line"></div>
+            <p class="sig-text">
+              desde donde me encuentro<br>
+              hasta donde tú estás
+            </p>
+            <p class="sig-date">HEMISFERIO NORTE · PRIMAVERA · MMXXVI</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="final-section">
+    <p class="final-quote" id="fq">
+      "Hay un héroe de leyenda que vive en los ojos de quien no necesita ser rescatado —<br>
+      sino simplemente <em style="color:var(--gold)">visto.</em>"
+    </p>
+    <div class="final-name-end" id="fne">MARÍA ISABEL</div>
+  </section>
+
+  <footer>
+    <span class="footer-text">© MMXXVI</span>
+    <span class="footer-text">Héroes del Silencio — Héroe de Leyenda</span>
+    <span class="footer-text">Hemisferio Norte · Primavera</span>
+  </footer>
+
+</div><!-- /page -->
+
+<script>
+/* ── CURSOR ── */
+const cur = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX + 'px';
+  cur.style.top = e.clientY + 'px';
+});
+document.querySelectorAll('button, .stanza-reveal').forEach(el => {
+  el.addEventListener('mouseenter', () => cur.classList.add('big'));
+  el.addEventListener('mouseleave', () => cur.classList.remove('big'));
+});
+
+/* ── PROGRESS BAR ── */
+window.addEventListener('scroll', () => {
+  const p = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+  document.getElementById('progress').style.width = p + '%';
+});
+
+/* ── STARS CANVAS ── */
+const sc = document.getElementById('stars-canvas');
+const sctx = sc.getContext('2d');
+let stars = [];
+function resizeSC() { sc.width = window.innerWidth; sc.height = window.innerHeight; }
+resizeSC(); window.addEventListener('resize', resizeSC);
+for (let i = 0; i < 180; i++) stars.push({
+  x: Math.random(), y: Math.random(),
+  r: Math.random() * 1.2,
+  a: Math.random(), da: (Math.random() - .5) * .003
+});
+function drawStars() {
+  sctx.clearRect(0, 0, sc.width, sc.height);
+  stars.forEach(s => {
+    s.a = Math.max(0.05, Math.min(.9, s.a + s.da));
+    if (s.a <= 0.05 || s.a >= .9) s.da *= -1;
+    sctx.beginPath();
+    sctx.arc(s.x * sc.width, s.y * sc.height, s.r, 0, Math.PI * 2);
+    sctx.fillStyle = `rgba(200,200,200,${s.a})`;
+    sctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+/* ── PARALLAX ── */
+window.addEventListener('scroll', () => {
+  const pt = document.getElementById('para-text');
+  if (pt) pt.style.transform = `translateX(${window.scrollY * -.1}px)`;
+});
+
+/* ── SCROLL REVEAL ── */
+const revealEls = [
+  {id:'q1', delay:0}, {id:'q1s', delay:200},
+  {id:'chl', delay:0}, {id:'cc', delay:100},
+  {id:'p1',delay:200},{id:'lb1',delay:0},{id:'p2',delay:0},
+  {id:'p3',delay:0},{id:'lb2',delay:0},{id:'p4',delay:0},
+  {id:'p5',delay:0},{id:'p6',delay:0},{id:'csig',delay:0},
+  {id:'fq',delay:0},{id:'fne',delay:300}
+];
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const d = parseInt(e.target.dataset.delay || 0);
+      setTimeout(() => e.target.classList.add('visible'), d);
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: .15 });
+
+revealEls.forEach(r => {
+  const el = document.getElementById(r.id);
+  if (el) { el.dataset.delay = r.delay; io.observe(el); }
+});
+
+/* ── CARD NAME REVEAL ── */
+const cardIo = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      setTimeout(() => {
+        document.getElementById('cnb').classList.add('in');
+        document.getElementById('cns').classList.add('in');
+      }, 400);
+      cardIo.unobserve(e.target);
+    }
+  });
+}, { threshold: .2 });
+const cc = document.getElementById('cc');
+if (cc) cardIo.observe(cc);
+
+/* ── ENTER PAGE ── */
+function enterPage() {
+  document.getElementById('entry').classList.add('out');
+  const page = document.getElementById('page');
+  page.classList.add('show');
+  document.getElementById('player').classList.add('show');
+  setTimeout(() => {
+    ['he','hn','hd','ht','hdv'].forEach((id, i) => {
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('in');
+      }, i * 180);
+    });
+  }, 600);
+  startMusic();
+}
+
+/* ═══════════════════════════════
+   MUSIC — Héroe de Leyenda
+   Inspired melodic structure
+═══════════════════════════════ */
+let actx = null, mGain = null, playing = false, loopTO = null, allN = [];
+
+const BPM = 72;
+const B = 60 / BPM;
+
+// Dm pentatonic/natural minor: D E F G A Bb C D
+// Frequencies relative to D3 = 146.83 Hz
+const D3 = 146.83;
+const NOTES = {
+  D3: 146.83, E3: 164.81, F3: 174.61,
+  G3: 196.00, A3: 220.00, Bb3: 233.08,
+  C4: 261.63, D4: 293.66, E4: 329.63,
+  F4: 349.23, G4: 392.00, A4: 440.00,
+  Bb4: 466.16, C5: 523.25, D5: 587.33,
+  F5: 698.46, A5: 880.00
+};
+
+// Hero de Leyenda inspired melody motif (Dm feel, melancholic)
+const MELODY_SEQ = [
+  {f: NOTES.D4,  t:0,    d:B*.9},
+  {f: NOTES.F4,  t:B,    d:B*.8},
+  {f: NOTES.G4,  t:B*2,  d:B*1.5},
+  {f: NOTES.A4,  t:B*3.5,d:B*.6},
+  {f: NOTES.G4,  t:B*4.2,d:B*.7},
+  {f: NOTES.F4,  t:B*5,  d:B*1.2},
+  {f: NOTES.E4,  t:B*6.5,d:B*.6},
+  {f: NOTES.D4,  t:B*7.2,d:B*1.6},
+  {f: NOTES.C4,  t:B*9,  d:B*.8},
+  {f: NOTES.D4,  t:B*10, d:B*.7},
+  {f: NOTES.F4,  t:B*11, d:B*1.5},
+  {f: NOTES.G4,  t:B*13, d:B*.8},
+  {f: NOTES.Bb4, t:B*14, d:B*2},
+  {f: NOTES.A4,  t:B*16.5,d:B*3},
+];
+
+// Arpeggio chords (Dm, Bb, F, C progression)
+const CHORD_SEQ = [
+  [NOTES.D3, NOTES.F3, NOTES.A3], // Dm
+  [NOTES.Bb3, NOTES.D4, NOTES.F4], // Bb
+  [NOTES.F3, NOTES.A3, NOTES.C4], // F
+  [NOTES.C4, NOTES.E4, NOTES.G4], // C
+];
+
+const BAR_LEN = B * 20;
+
+function createReverb(ctx) {
+  const conv = ctx.createConvolver();
+  const len = ctx.sampleRate * 3.5;
+  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i/len, 2.2);
+    }
+  }
+  conv.buffer = buf;
+  return conv;
+}
+
+function playN(freq, t, dur, vol, type='sine', detune=0) {
+  if (!actx || !playing) return;
+  const o = actx.createOscillator();
+  const g = actx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  if (detune) o.detune.setValueAtTime(detune, t);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.06);
+  g.gain.setValueAtTime(vol * 0.85, t + dur * 0.65);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(mGain);
+  o.start(t); o.stop(t + dur + 0.05);
+  allN.push(o);
+}
+
+function scheduleSection(st) {
+  // Melody (sine + slight triangle blend for warmth)
+  MELODY_SEQ.forEach(n => {
+    playN(n.f, st + n.t, n.d, 0.045, 'sine');
+    playN(n.f * 1.004, st + n.t + 0.01, n.d * .9, 0.015, 'triangle', -3);
+  });
+
+  // Bass drone
+  playN(NOTES.D3, st, BAR_LEN, 0.055, 'triangle');
+  playN(NOTES.D3 * 0.5, st, BAR_LEN, 0.04, 'sine');
+
+  // Chord arpeggios (4 bars of 5 beats each)
+  CHORD_SEQ.forEach((chord, ci) => {
+    const off = st + ci * B * 5;
+    chord.forEach((f, fi) => {
+      for (let rep = 0; rep < 3; rep++) {
+        const nt = off + fi * B * 0.45 + rep * B * 1.5;
+        playN(f, nt, B * 0.8, 0.022, 'sine');
+      }
+    });
+  });
+
+  // Subtle high shimmer
+  for (let i = 0; i < 10; i++) {
+    const shimmerFreqs = [NOTES.D5, NOTES.F5, NOTES.A5];
+    const sf = shimmerFreqs[i % shimmerFreqs.length];
+    playN(sf, st + i * B * 2, B * 1.5, 0.008, 'sine', (i%2)*4);
+  }
+}
+
+function startMusic() {
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  mGain = actx.createGain();
+  mGain.gain.setValueAtTime(0, actx.currentTime);
+  mGain.gain.linearRampToValueAtTime(0.55, actx.currentTime + 3);
+
+  const comp = actx.createDynamicsCompressor();
+  comp.threshold.value = -20; comp.ratio.value = 4;
+
+  const rev = createReverb(actx);
+  const revGain = actx.createGain();
+  revGain.gain.setValueAtTime(0.28, actx.currentTime);
+
+  const hipass = actx.createBiquadFilter();
+  hipass.type = 'highpass'; hipass.frequency.value = 60;
+
+  mGain.connect(hipass);
+  hipass.connect(comp);
+  hipass.connect(rev);
+  rev.connect(revGain);
+  revGain.connect(comp);
+  comp.connect(actx.destination);
+
+  playing = true;
+
+  function loop(t) {
+    if (!playing) return;
+    scheduleSection(t);
+    loopTO = setTimeout(() => loop(t + BAR_LEN), (BAR_LEN - .5) * 1000);
+  }
+  loop(actx.currentTime + .2);
+}
+
+function stopMusic() {
+  playing = false;
+  clearTimeout(loopTO);
+  allN.forEach(n => { try { n.stop(); } catch(e){} });
+  allN = [];
+  if (mGain) {
+    mGain.gain.setValueAtTime(mGain.gain.value, actx.currentTime);
+    mGain.gain.linearRampToValueAtTime(0, actx.currentTime + .5);
+  }
+}
+
+function toggleMusic() {
+  const btn = document.getElementById('music-btn');
+  const disc = document.getElementById('disc');
+  const bars = document.querySelectorAll('.wave-bar');
+  if (playing) {
+    stopMusic();
+    btn.textContent = '▶';
+    disc.classList.add('paused');
+    bars.forEach(b => b.classList.add('p'));
+  } else {
+    startMusic();
+    btn.textContent = '⏸';
+    disc.classList.remove('paused');
+    bars.forEach(b => b.classList.remove('p'));
+  }
+}
+
+/* ── HERO MICRO-PARTICLES ── */
+const hp = document.getElementById('hero-particles');
+function spawnParticle() {
+  if (!hp) return;
+  const p = document.createElement('div');
+  const syms = ['◆','◇','✦','✧','·','—'];
+  p.textContent = syms[Math.floor(Math.random()*syms.length)];
+  p.style.cssText = `
+    position:absolute;
+    left:${Math.random()*100}%;
+    top:${Math.random()*100}%;
+    font-size:${7 + Math.random()*8}px;
+    color:rgba(255,255,255,${0.04+Math.random()*0.06});
+    pointer-events:none;
+    animation: drift ${8+Math.random()*12}s linear forwards;
+    font-family:serif;
+  `;
+  hp.appendChild(p);
+  setTimeout(() => p.remove(), 20000);
+}
+const style = document.createElement('style');
+style.textContent = `@keyframes drift{from{transform:translateY(0) rotate(0deg);opacity:.6}to{transform:translateY(-80px) rotate(180deg);opacity:0}}`;
+document.head.appendChild(style);
+for (let i=0;i<25;i++) setTimeout(spawnParticle, i*300);
+setInterval(spawnParticle, 1500);
+</script>
+</body>
+</html>
